@@ -47,10 +47,12 @@
         <div class="p-4 rounded-2xl bg-white border border-slate-200 shadow-sm">
             <span class="text-xs text-slate-500 block">Speedometer Awal</span>
             <span class="text-xl font-extrabold font-mono text-navy-900 mt-1 block">{{ number_format($trip->km_start, 0, ',', '.') }} km</span>
+            <span class="text-[11px] text-slate-400 block mt-0.5">Berangkat: {{ $trip->started_at ? $trip->started_at->format('d/m/Y H:i') : '-' }}</span>
         </div>
         <div class="p-4 rounded-2xl bg-white border border-slate-200 shadow-sm">
             <span class="text-xs text-slate-500 block">Speedometer Akhir</span>
             <span class="text-xl font-extrabold font-mono text-navy-900 mt-1 block">{{ $trip->km_end ? number_format($trip->km_end, 0, ',', '.') . ' km' : 'Belum Tiba' }}</span>
+            <span class="text-[11px] text-slate-400 block mt-0.5">Tiba: {{ $trip->ended_at ? $trip->ended_at->format('d/m/Y H:i') : 'Dalam Perjalanan' }}</span>
         </div>
         <div class="p-4 rounded-2xl bg-white border border-slate-200 shadow-sm">
             <span class="text-xs text-slate-500 block">Selisih Jarak &times; Tarif/Km</span>

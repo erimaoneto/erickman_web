@@ -63,6 +63,11 @@
                 <input type="hidden" name="end_longitude" id="end_longitude">
 
                 <div>
+                    <label class="block font-bold text-slate-700 mb-1">Tanggal &amp; Jam Tiba *</label>
+                    <input type="datetime-local" name="ended_at" value="{{ old('ended_at', now()->format('Y-m-d\TH:i')) }}" required class="w-full px-4 py-2.5 rounded-xl bg-slate-50 border border-slate-300 font-mono font-bold text-xs">
+                </div>
+
+                <div>
                     <label class="block font-bold text-slate-700 mb-1">Angka Speedometer Akhir (Km) *</label>
                     <input type="number" name="km_end" required min="{{ $activeTrip->km_start + 1 }}" placeholder="Contoh: {{ $activeTrip->km_start + 120 }}" class="w-full px-4 py-3 rounded-xl bg-slate-50 border border-slate-300 font-mono font-bold text-base">
                 </div>
@@ -121,6 +126,11 @@
                 </div>
 
                 <div>
+                    <label class="block font-bold text-slate-700 mb-1">Tanggal &amp; Jam Berangkat *</label>
+                    <input type="datetime-local" name="started_at" value="{{ old('started_at', now()->format('Y-m-d\TH:i')) }}" required class="w-full px-4 py-2.5 rounded-xl bg-slate-50 border border-slate-300 font-mono font-bold text-xs">
+                </div>
+
+                <div>
                     <label class="block font-bold text-slate-700 mb-1">Angka Speedometer Awal (Km) *</label>
                     <input type="number" name="km_start" required min="0" placeholder="Contoh: 124500" class="w-full px-4 py-3 rounded-xl bg-slate-50 border border-slate-300 font-mono font-bold text-base">
                 </div>
@@ -158,7 +168,7 @@
             <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-between text-xs">
                 <div>
                     <div class="font-bold text-slate-900">{{ $t->plate_number }} &bull; {{ $t->distance_km ? number_format($t->distance_km) . ' km' : 'Berjalan' }}</div>
-                    <div class="text-slate-500 font-mono">{{ $t->started_at?->format('d/m/Y H:i') }}</div>
+                    <div class="text-slate-500 font-mono">Berangkat: {{ $t->started_at?->format('d/m/Y H:i') }} &bull; Tiba: {{ $t->ended_at ? $t->ended_at->format('d/m/Y H:i') : 'Di Jalan' }}</div>
                 </div>
                 <div class="text-right">
                     <div class="font-bold font-mono text-emerald-700">{{ $t->total_amount > 0 ? 'Rp ' . number_format($t->total_amount, 0, ',', '.') : '-' }}</div>

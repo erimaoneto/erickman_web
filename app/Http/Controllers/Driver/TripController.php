@@ -40,6 +40,7 @@ class TripController extends Controller
             'fleet_id' => 'nullable|exists:fleets,id',
             'plate_number' => 'required_without:fleet_id|nullable|string|max:30',
             'km_start' => 'required|integer|min:0',
+            'started_at' => 'nullable|date',
             'start_latitude' => 'required|numeric|between:-90,90',
             'start_longitude' => 'required|numeric|between:-180,180',
             'start_location_photo' => 'required|image|mimes:jpg,jpeg,png,webp|max:5120',
@@ -79,7 +80,7 @@ class TripController extends Controller
             'start_speedometer_photo' => '/uploads/driver_trips/' . $kmName,
             'start_latitude' => $validated['start_latitude'],
             'start_longitude' => $validated['start_longitude'],
-            'started_at' => now(),
+            'started_at' => !empty($validated['started_at']) ? \Carbon\Carbon::parse($validated['started_at']) : now(),
             'rate_per_km' => $ratePerKm,
             'status' => 'berjalan',
         ]);
@@ -101,6 +102,7 @@ class TripController extends Controller
 
         $validated = $request->validate([
             'km_end' => 'required|integer|gt:' . $trip->km_start,
+            'ended_at' => 'nullable|date',
             'end_latitude' => 'required|numeric|between:-90,90',
             'end_longitude' => 'required|numeric|between:-180,180',
             'end_location_photo' => 'required|image|mimes:jpg,jpeg,png,webp|max:5120',
@@ -132,7 +134,7 @@ class TripController extends Controller
             'end_speedometer_photo' => '/uploads/driver_trips/' . $kmName,
             'end_latitude' => $validated['end_latitude'],
             'end_longitude' => $validated['end_longitude'],
-            'ended_at' => now(),
+            'ended_at' => !empty($validated['ended_at']) ? \Carbon\Carbon::parse($validated['ended_at']) : now(),
             'distance_km' => $distanceKm,
             'rate_per_km' => $ratePerKm,
             'total_amount' => $totalAmount,

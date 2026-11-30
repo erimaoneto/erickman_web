@@ -83,6 +83,8 @@
             </div>
 
             <div class="flex flex-wrap items-center gap-2 w-full sm:w-auto justify-end">
+                <input type="date" name="date_from" value="{{ request('date_from') }}" title="Dari Tanggal" class="px-3 py-2.5 rounded-xl border border-slate-300 text-xs bg-white font-medium">
+                <input type="date" name="date_to" value="{{ request('date_to') }}" title="Sampai Tanggal" class="px-3 py-2.5 rounded-xl border border-slate-300 text-xs bg-white font-medium">
                 <select name="status" class="px-3 py-2.5 rounded-xl border border-slate-300 text-xs bg-white font-medium">
                     <option value="">-- Semua Status --</option>
                     <option value="berjalan" {{ request('status') == 'berjalan' ? 'selected' : '' }}>Sedang Di Jalan</option>
@@ -93,7 +95,7 @@
                 <button type="submit" class="px-4 py-2.5 rounded-xl bg-navy-900 hover:bg-navy-800 text-white font-bold text-xs transition">
                     Filter
                 </button>
-                @if(request()->hasAny(['search', 'status']))
+                @if(request()->hasAny(['search', 'status', 'date_from', 'date_to']))
                 <a href="{{ route('admin.driver_trips.index') }}" class="px-3 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold text-xs transition">
                     Reset
                 </a>
@@ -119,7 +121,8 @@
             <table class="w-full text-left text-xs divide-y divide-slate-200">
                 <thead class="bg-slate-50/80 font-bold text-slate-600 uppercase tracking-wider text-[11px]">
                     <tr>
-                        <th class="p-3.5">Waktu Berangkat</th>
+                        <th class="p-3.5">Tanggal Berangkat</th>
+                        <th class="p-3.5">Tanggal Tiba</th>
                         <th class="p-3.5">Nama Supir</th>
                         <th class="p-3.5">Plat Nomor Truck</th>
                         <th class="p-3.5">Speedometer (Km)</th>
@@ -132,8 +135,11 @@
                 <tbody class="divide-y divide-slate-100 text-slate-700 font-medium">
                     @foreach($trips as $trip)
                     <tr class="hover:bg-slate-50/70 transition">
-                        <td class="p-3.5 font-mono text-slate-500 whitespace-nowrap">
+                        <td class="p-3.5 font-mono text-slate-600 whitespace-nowrap">
                             {{ $trip->started_at ? $trip->started_at->format('d/m/Y H:i') : $trip->created_at->format('d/m/Y H:i') }}
+                        </td>
+                        <td class="p-3.5 font-mono text-slate-600 whitespace-nowrap">
+                            {{ $trip->ended_at ? $trip->ended_at->format('d/m/Y H:i') : '-' }}
                         </td>
                         <td class="p-3.5 font-bold text-navy-900">
                             {{ $trip->driver_name }}
