@@ -14,6 +14,7 @@ class DriverTrip extends Model
         'fleet_id',
         'driver_name',
         'plate_number',
+        'destination',
         'km_start',
         'start_location_photo',
         'start_speedometer_photo',

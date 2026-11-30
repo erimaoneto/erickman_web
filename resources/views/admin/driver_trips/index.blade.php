@@ -79,7 +79,7 @@
         <form action="{{ route('admin.driver_trips.index') }}" method="GET" class="flex flex-col sm:flex-row items-center justify-between gap-3 text-xs">
             <div class="relative w-full sm:w-80">
                 <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400"></i>
-                <input type="text" name="search" value="{{ request('search') }}" placeholder="Cari nama supir atau plat nomor..." class="w-full pl-9 pr-4 py-2.5 rounded-xl border border-slate-300 text-xs bg-slate-50 focus:bg-white focus:ring-2 focus:ring-brand-600 focus:outline-none">
+                <input type="text" name="search" value="{{ request('search') }}" placeholder="Cari supir, plat nomor, atau tujuan..." class="w-full pl-9 pr-4 py-2.5 rounded-xl border border-slate-300 text-xs bg-slate-50 focus:bg-white focus:ring-2 focus:ring-brand-600 focus:outline-none">
             </div>
 
             <div class="flex flex-wrap items-center gap-2 w-full sm:w-auto justify-end">
@@ -124,7 +124,7 @@
                         <th class="p-3.5">Tanggal Berangkat</th>
                         <th class="p-3.5">Tanggal Tiba</th>
                         <th class="p-3.5">Nama Supir</th>
-                        <th class="p-3.5">Plat Nomor Truck</th>
+                        <th class="p-3.5">Plat Nomor &amp; Tujuan</th>
                         <th class="p-3.5">Speedometer (Km)</th>
                         <th class="p-3.5">Jarak</th>
                         <th class="p-3.5">Total Klaim (Rp)</th>
@@ -145,9 +145,12 @@
                             {{ $trip->driver_name }}
                         </td>
                         <td class="p-3.5">
-                            <span class="font-mono font-bold text-slate-800 bg-slate-100 px-2.5 py-1 rounded-lg border border-slate-200">
+                            <span class="font-mono font-bold text-slate-800 bg-slate-100 px-2.5 py-1 rounded-lg border border-slate-200 inline-block">
                                 {{ $trip->plate_number }}
                             </span>
+                            @if($trip->destination)
+                            <div class="text-[11px] text-indigo-700 font-semibold mt-1">{{ $trip->destination }}</div>
+                            @endif
                         </td>
                         <td class="p-3.5 font-mono">
                             {{ number_format($trip->km_start, 0, ',', '.') }}

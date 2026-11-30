@@ -15,6 +15,9 @@
             </a>
             <h1 class="text-2xl font-bold text-navy-900">{{ $trip->driver_name }} &mdash; {{ $trip->plate_number }}</h1>
             <p class="text-xs text-slate-500">
+                @if($trip->destination)
+                    Tujuan / Project: <strong class="text-indigo-700">{{ $trip->destination }}</strong> &bull;
+                @endif
                 Berangkat: {{ $trip->started_at ? $trip->started_at->format('d M Y, H:i') : '-' }}
                 @if($trip->ended_at)
                     &bull; Tiba: {{ $trip->ended_at->format('d M Y, H:i') }}

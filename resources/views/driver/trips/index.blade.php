@@ -53,7 +53,11 @@
                 <div>
                     <span class="px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[11px] font-bold">Sedang Dalam Perjalanan</span>
                     <h2 class="text-lg font-extrabold text-slate-900 mt-1">Konfirmasi Tiba di Lokasi</h2>
-                    <p class="text-xs text-slate-500">Plat: <strong>{{ $activeTrip->plate_number }}</strong> &bull; Spedo Awal: <strong>{{ number_format($activeTrip->km_start) }} km</strong></p>
+                    <p class="text-xs text-slate-500">
+                        Plat: <strong>{{ $activeTrip->plate_number }}</strong>
+                        @if($activeTrip->destination) &bull; Tujuan: <strong>{{ $activeTrip->destination }}</strong> @endif
+                        &bull; Spedo Awal: <strong>{{ number_format($activeTrip->km_start) }} km</strong>
+                    </p>
                 </div>
             </div>
 
@@ -117,12 +121,17 @@
 
                 <div>
                     <label class="block font-bold text-slate-700 mb-1">Pilih Plat Nomor Truck *</label>
-                    <select name="fleet_id" required class="w-full px-4 py-2.5 rounded-xl bg-slate-50 border border-slate-300 font-bold">
+                    <select name="fleet_id" id="fleet_select" required onchange="suggestStartKm(this)" class="w-full px-4 py-2.5 rounded-xl bg-slate-50 border border-slate-300 font-bold">
                         <option value="">-- Pilih Armada --</option>
                         @foreach($fleets as $fleet)
-                        <option value="{{ $fleet->id }}">{{ $fleet->plate_number }} &mdash; {{ $fleet->vehicle_name }}</option>
+                        <option value="{{ $fleet->id }}" data-last-km="{{ $lastKmByFleet[$fleet->id] ?? '' }}">{{ $fleet->plate_number }} &mdash; {{ $fleet->vehicle_name }}</option>
                         @endforeach
                     </select>
+                </div>
+
+                <div>
+                    <label class="block font-bold text-slate-700 mb-1">Tujuan / Nama Project</label>
+                    <input type="text" name="destination" value="{{ old('destination') }}" placeholder="Contoh: Kirim CNG ke PT. ABC / Pulang ke Pool" class="w-full px-4 py-2.5 rounded-xl bg-slate-50 border border-slate-300 font-medium">
                 </div>
 
                 <div>
@@ -132,7 +141,8 @@
 
                 <div>
                     <label class="block font-bold text-slate-700 mb-1">Angka Speedometer Awal (Km) *</label>
-                    <input type="number" name="km_start" required min="0" placeholder="Contoh: 124500" class="w-full px-4 py-3 rounded-xl bg-slate-50 border border-slate-300 font-mono font-bold text-base">
+                    <input type="number" name="km_start" id="km_start_input" required min="0" placeholder="Contoh: 124500" class="w-full px-4 py-3 rounded-xl bg-slate-50 border border-slate-300 font-mono font-bold text-base">
+                    <span id="km-suggest-hint" class="hidden text-[11px] text-emerald-700 font-semibold mt-1 block"></span>
                 </div>
 
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -167,7 +177,12 @@
             @forelse($trips as $t)
             <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-between text-xs">
                 <div>
-                    <div class="font-bold text-slate-900">{{ $t->plate_number }} &bull; {{ $t->distance_km ? number_format($t->distance_km) . ' km' : 'Berjalan' }}</div>
+                    <div class="font-bold text-slate-900">
+                        {{ $t->plate_number }} &bull; {{ $t->distance_km ? number_format($t->distance_km) . ' km' : 'Berjalan' }}
+                        @if($t->destination)
+                            <span class="text-indigo-700 font-semibold">&mdash; {{ $t->destination }}</span>
+                        @endif
+                    </div>
                     <div class="text-slate-500 font-mono">Berangkat: {{ $t->started_at?->format('d/m/Y H:i') }} &bull; Tiba: {{ $t->ended_at ? $t->ended_at->format('d/m/Y H:i') : 'Di Jalan' }}</div>
                 </div>
                 <div class="text-right">
@@ -182,6 +197,22 @@
     </main>
 
     <script>
+        function suggestStartKm(selectEl) {
+            const opt = selectEl.options[selectEl.selectedIndex];
+            const lastKm = opt ? opt.getAttribute('data-last-km') : '';
+            const kmInput = document.getElementById('km_start_input');
+            const hint = document.getElementById('km-suggest-hint');
+            if (lastKm && kmInput) {
+                kmInput.value = lastKm;
+                if (hint) {
+                    hint.textContent = '✓ Diisi otomatis dari speedometer akhir perjalanan sebelumnya (' + Number(lastKm).toLocaleString('id-ID') + ' km).';
+                    hint.classList.remove('hidden');
+                }
+            } else if (hint) {
+                hint.classList.add('hidden');
+            }
+        }
+
         function getLocation(mode) {
             const statusEl = document.getElementById('gps-' + mode + '-status');
             if (!statusEl) return;

@@ -17,7 +17,8 @@ class DriverTripController extends Controller
             $search = $request->search;
             $query->where(function ($q) use ($search) {
                 $q->where('driver_name', 'like', "%{$search}%")
-                  ->orWhere('plate_number', 'like', "%{$search}%");
+                  ->orWhere('plate_number', 'like', "%{$search}%")
+                  ->orWhere('destination', 'like', "%{$search}%");
             });
         }
 

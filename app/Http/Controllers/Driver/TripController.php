@@ -28,7 +28,15 @@ class TripController extends Controller
         $fleets = Fleet::orderByRaw('COALESCE(order_number, 999999) ASC')->get();
         $ratePerKm = (float) (SiteSetting::where('key', 'driver_rate_per_km')->value('value') ?? 2500);
 
-        return view('driver.trips.index', compact('trips', 'activeTrip', 'fleets', 'ratePerKm'));
+        $lastKmByFleet = DriverTrip::whereNotNull('fleet_id')
+            ->whereNotNull('km_end')
+            ->orderByDesc('ended_at')
+            ->orderByDesc('id')
+            ->get()
+            ->unique('fleet_id')
+            ->pluck('km_end', 'fleet_id');
+
+        return view('driver.trips.index', compact('trips', 'activeTrip', 'fleets', 'ratePerKm', 'lastKmByFleet'));
     }
 
     public function start(Request $request)
@@ -39,6 +47,7 @@ class TripController extends Controller
             'driver_name' => 'nullable|string|max:120',
             'fleet_id' => 'nullable|exists:fleets,id',
             'plate_number' => 'required_without:fleet_id|nullable|string|max:30',
+            'destination' => 'nullable|string|max:180',
             'km_start' => 'required|integer|min:0',
             'started_at' => 'nullable|date',
             'start_latitude' => 'required|numeric|between:-90,90',
@@ -75,6 +84,7 @@ class TripController extends Controller
             'fleet_id' => $validated['fleet_id'] ?? null,
             'driver_name' => $validated['driver_name'] ?: $user->name,
             'plate_number' => strtoupper($plateNumber),
+            'destination' => $validated['destination'] ?? null,
             'km_start' => $validated['km_start'],
             'start_location_photo' => '/uploads/driver_trips/' . $locName,
             'start_speedometer_photo' => '/uploads/driver_trips/' . $kmName,
