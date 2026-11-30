@@ -8,6 +8,8 @@ use App\Http\Controllers\Admin\ContentController;
 use App\Http\Controllers\Admin\FleetController;
 use App\Http\Controllers\Admin\FleetTypeController;
 use App\Http\Controllers\Admin\GtmController;
+use App\Http\Controllers\Admin\DriverTripController;
+use App\Http\Controllers\Driver\TripController as DriverPortalTripController;
 use App\Http\Controllers\Admin\FinanceController;
 use App\Http\Controllers\Admin\EmailController;
 use App\Http\Controllers\Admin\UserController;
@@ -126,6 +128,12 @@ Route::middleware(['auth'])->prefix('admin')->name('admin.')->group(function () 
         Route::get('/gtm/report', [GtmController::class, 'report'])->name('gtm.report');
         Route::resource('gtm', GtmController::class);
 
+        // Driver Trips & GPS Tracking Monitoring
+        Route::get('/driver-trips', [DriverTripController::class, 'index'])->name('driver_trips.index');
+        Route::put('/driver-trips/rate', [DriverTripController::class, 'updateRate'])->name('driver_trips.rate.update');
+        Route::get('/driver-trips/{id}', [DriverTripController::class, 'show'])->name('driver_trips.show');
+        Route::patch('/driver-trips/{id}/verify', [DriverTripController::class, 'verify'])->name('driver_trips.verify');
+
         // User Management (Kelola Pengguna)
         Route::resource('users', UserController::class)->except(['show']);
 
@@ -135,4 +143,11 @@ Route::middleware(['auth'])->prefix('admin')->name('admin.')->group(function () 
             Route::post('/scan', [\App\Http\Controllers\Admin\SecurityController::class, 'scan'])->name('scan');
         });
     });
+});
+
+// Driver (Supir) Web/Mobile Portal
+Route::middleware(['auth'])->prefix('driver')->name('driver.')->group(function () {
+    Route::get('/trips', [DriverPortalTripController::class, 'index'])->name('trips.index');
+    Route::post('/trips/start', [DriverPortalTripController::class, 'start'])->name('trips.start');
+    Route::post('/trips/{id}/complete', [DriverPortalTripController::class, 'complete'])->name('trips.complete');
 });

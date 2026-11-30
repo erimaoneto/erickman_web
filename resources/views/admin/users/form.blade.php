@@ -59,6 +59,9 @@
                         <option value="keuangan" {{ old('role', $user->role ?? '') === 'keuangan' ? 'selected' : '' }}>
                             Keuangan — Akses modul Buku Kas & Transaksi Keuangan
                         </option>
+                        <option value="supir" {{ old('role', $user->role ?? '') === 'supir' ? 'selected' : '' }}>
+                            Supir / Driver — Akses laporan perjalanan, speedometer & GPS (Web & APK)
+                        </option>
                         <option value="superadmin" {{ old('role', $user->role ?? '') === 'superadmin' ? 'selected' : '' }}>
                             Superadmin / Administrator — Akses penuh ke seluruh fitur & pengguna
                         </option>

@@ -15,6 +15,9 @@ class AuthController extends Controller
             if (Auth::user()->role === 'keuangan') {
                 return redirect()->route('admin.finance.index');
             }
+            if (Auth::user()->role === 'supir') {
+                return redirect()->route('driver.trips.index');
+            }
             return redirect()->route('admin.dashboard');
         }
         return view('auth.login');
@@ -53,6 +56,9 @@ class AuthController extends Controller
 
             if (Auth::user()->role === 'keuangan') {
                 return redirect()->route('admin.finance.index')->with('success', 'Selamat datang di Modul Keuangan Erickman!');
+            }
+            if (Auth::user()->role === 'supir') {
+                return redirect()->route('driver.trips.index')->with('success', 'Selamat datang di Portal Supir Erickman!');
             }
 
             return redirect()->intended(route('admin.dashboard'))->with('success', 'Selamat datang kembali di Admin Panel Erickman!');

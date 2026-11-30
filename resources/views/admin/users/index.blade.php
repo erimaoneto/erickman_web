@@ -19,7 +19,7 @@
         </div>
 
         <!-- Metric Cards -->
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-5">
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-5">
             <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm flex items-center justify-between">
                 <div>
                     <span class="text-xs font-bold text-slate-400 uppercase tracking-wider block">Total Pengguna</span>
@@ -49,6 +49,16 @@
                     <i class="fa-solid fa-wallet"></i>
                 </div>
             </div>
+
+            <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm flex items-center justify-between">
+                <div>
+                    <span class="text-xs font-bold text-slate-400 uppercase tracking-wider block">Supir / Driver</span>
+                    <span class="text-2xl font-black text-emerald-600 mt-1 block">{{ $totalSupir ?? 0 }} Akun</span>
+                </div>
+                <div class="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center text-lg">
+                    <i class="fa-solid fa-truck-fast"></i>
+                </div>
+            </div>
         </div>
 
         <!-- Filter & Search -->
@@ -66,6 +76,7 @@
                         <option value="">-- Semua Peran --</option>
                         <option value="superadmin" {{ request('role') == 'superadmin' ? 'selected' : '' }}>Administrator (Superadmin)</option>
                         <option value="keuangan" {{ request('role') == 'keuangan' ? 'selected' : '' }}>Keuangan (Staf Keuangan)</option>
+                        <option value="supir" {{ request('role') == 'supir' ? 'selected' : '' }}>Supir / Driver</option>
                     </select>
                 </div>
 
@@ -124,6 +135,10 @@
                                 @elseif($u->role === 'keuangan')
                                 <span class="px-2.5 py-1 rounded-full text-[10px] font-bold bg-amber-100 text-amber-800 inline-flex items-center gap-1.5">
                                     <i class="fa-solid fa-coins text-[9px]"></i> Staf Keuangan
+                                </span>
+                                @elseif($u->role === 'supir')
+                                <span class="px-2.5 py-1 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800 inline-flex items-center gap-1.5">
+                                    <i class="fa-solid fa-truck-fast text-[9px]"></i> Supir / Driver
                                 </span>
                                 @else
                                 <span class="px-2.5 py-1 rounded-full text-[10px] font-bold bg-slate-100 text-slate-700">

@@ -64,7 +64,7 @@
                 </div>
 
                 <div>
-                    <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">Email Admin</label>
+                    <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">Email Akun</label>
                     <div class="relative">
                         <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
                             <i class="fa-solid fa-envelope text-sm"></i>
@@ -96,7 +96,7 @@
                 <div class="pt-3">
                     <button type="submit" class="w-full py-3 rounded-xl bg-brand-600 hover:bg-brand-700 text-white font-bold text-sm shadow-md shadow-brand-600/30 transition transform hover:-translate-y-0.5 flex items-center justify-center gap-2">
                         <i class="fa-solid fa-shield-halved"></i>
-                        <span>Masuk ke Admin Panel</span>
+                        <span>Masuk ke Portal Erickman</span>
                     </button>
                 </div>
             </form>

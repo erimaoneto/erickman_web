@@ -33,8 +33,9 @@ class UserController extends Controller
         $totalUsers = User::count();
         $totalAdmin = User::where('role', 'superadmin')->count();
         $totalKeuangan = User::where('role', 'keuangan')->count();
+        $totalSupir = User::where('role', 'supir')->count();
 
-        return view('admin.users.index', compact('users', 'totalUsers', 'totalAdmin', 'totalKeuangan'));
+        return view('admin.users.index', compact('users', 'totalUsers', 'totalAdmin', 'totalKeuangan', 'totalSupir'));
     }
 
     public function create()
@@ -48,7 +49,7 @@ class UserController extends Controller
             'name' => 'required|string|max:100',
             'email' => 'required|email|max:150|unique:users,email',
             'password' => 'required|string|min:6',
-            'role' => 'required|in:superadmin,keuangan',
+            'role' => 'required|in:superadmin,keuangan,supir',
             'phone' => 'nullable|string|max:30',
         ]);
 
@@ -73,7 +74,7 @@ class UserController extends Controller
             'name' => 'required|string|max:100',
             'email' => ['required', 'email', 'max:150', Rule::unique('users')->ignore($user->id)],
             'password' => 'nullable|string|min:6',
-            'role' => 'required|in:superadmin,keuangan',
+            'role' => 'required|in:superadmin,keuangan,supir',
             'phone' => 'nullable|string|max:30',
         ]);
 

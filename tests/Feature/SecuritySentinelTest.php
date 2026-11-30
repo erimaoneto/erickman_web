@@ -317,6 +317,95 @@ class SecuritySentinelTest extends TestCase
         // Clean up
         \App\Models\GtmModule::where('tube_code', $testCode)->delete();
     }
+
+    public function test_mobile_api_login_security_and_driver_trip_lifecycle()
+    {
+        // 1. Honeypot blocks bot on API login
+        $botRes = $this->postJson('/api/login', [
+            'email' => 'admin@erickman.co.id',
+            'password' => 'wrong',
+            '_hp_security_check' => 'bot-value',
+        ]);
+        $botRes->assertStatus(422);
+
+        // 2. Create or get supir user
+        $supir = User::firstOrCreate(
+            ['email' => 'supir.test@erickman.co.id'],
+            [
+                'name' => 'Supir Test',
+                'password' => bcrypt('SecretSupir123!'),
+                'role' => 'supir',
+            ]
+        );
+
+        // 3. Valid API login returns token & rate
+        $loginRes = $this->postJson('/api/login', [
+            'email' => 'supir.test@erickman.co.id',
+            'password' => 'SecretSupir123!',
+            'device_name' => 'Android Test',
+        ]);
+        $loginRes->assertStatus(200)
+            ->assertJsonStructure(['success', 'token', 'user' => ['id', 'name', 'role'], 'settings' => ['driver_rate_per_km']]);
+
+        $token = $loginRes->json('token');
+
+        // 4. Admin updates driver rate per km to Rp 3000
+        $admin = User::where('role', 'superadmin')->first();
+        $this->actingAs($admin);
+        $this->put('/admin/driver-trips/rate', ['driver_rate_per_km' => 3000])
+            ->assertRedirect('/admin/driver-trips');
+
+        // 5. Supir starts trip via API
+        $fakeImg = \Illuminate\Http\UploadedFile::fake()->image('photo.png');
+        $startRes = $this->withHeader('Authorization', 'Bearer ' . $token)
+            ->post('/api/driver-trips/start', [
+                'driver_name' => 'Supir Test',
+                'plate_number' => 'B 9999 TST',
+                'km_start' => 10000,
+                'start_latitude' => -6.2914,
+                'start_longitude' => 106.7982,
+                'start_location_photo' => $fakeImg,
+                'start_speedometer_photo' => \Illuminate\Http\UploadedFile::fake()->image('spedo1.png'),
+            ]);
+        $startRes->assertStatus(201);
+        $tripId = $startRes->json('data.id');
+
+        // 6. Supir sends GPS route breadcrumb
+        $this->withHeader('Authorization', 'Bearer ' . $token)
+            ->postJson("/api/driver-trips/{$tripId}/track", [
+                'latitude' => -6.3000,
+                'longitude' => 106.9500,
+                'speed_kmh' => 60,
+            ])->assertStatus(200);
+
+        // 7. Supir completes trip -> 120 km * Rp 3000 = Rp 360000
+        $completeRes = $this->withHeader('Authorization', 'Bearer ' . $token)
+            ->post("/api/driver-trips/{$tripId}/complete", [
+                'km_end' => 10120,
+                'end_latitude' => -6.3125,
+                'end_longitude' => 107.1450,
+                'end_location_photo' => \Illuminate\Http\UploadedFile::fake()->image('loc2.png'),
+                'end_speedometer_photo' => \Illuminate\Http\UploadedFile::fake()->image('spedo2.png'),
+            ]);
+        $completeRes->assertStatus(200);
+        $this->assertEquals(120, $completeRes->json('data.distance_km'));
+        $this->assertEquals(360000, (float) $completeRes->json('data.total_amount'));
+
+        // 8. Admin views table & detail map page
+        $this->actingAs($admin);
+        $this->get('/admin/driver-trips')
+            ->assertStatus(200)
+            ->assertSee('B 9999 TST')
+            ->assertSee('360.000');
+
+        $this->get("/admin/driver-trips/{$tripId}")
+            ->assertStatus(200)
+            ->assertSee('Peta Lokasi Supir')
+            ->assertSee('10.120');
+
+        // Cleanup test trip
+        \App\Models\DriverTrip::where('id', $tripId)->delete();
+    }
 }
 
 
