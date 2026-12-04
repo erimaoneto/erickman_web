@@ -4,6 +4,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Api\AuthApiController;
 use App\Http\Controllers\Api\DriverTripApiController;
+use App\Http\Controllers\Api\AdminManagementApiController;
 
 /*
 |--------------------------------------------------------------------------
@@ -34,4 +35,15 @@ Route::middleware(['auth:sanctum', 'throttle:60,1'])->group(function () {
     Route::post('/driver-trips/{id}/track', [DriverTripApiController::class, 'track']);
     Route::post('/driver-trips/{id}/complete', [DriverTripApiController::class, 'complete']);
     Route::patch('/driver-trips/{id}/verify', [DriverTripApiController::class, 'verify']);
+
+    // Admin User Management (Kelola Pengguna & Supir)
+    Route::get('/users', [AdminManagementApiController::class, 'users']);
+    Route::post('/users', [AdminManagementApiController::class, 'storeUser']);
+    Route::put('/users/{id}', [AdminManagementApiController::class, 'updateUser']);
+    Route::delete('/users/{id}', [AdminManagementApiController::class, 'deleteUser']);
+
+    // Admin Email Masuk (Hostinger Webmail & Website Inquiries)
+    Route::get('/emails/inbox', [AdminManagementApiController::class, 'inbox']);
+    Route::get('/emails/hostinger/{msgno}', [AdminManagementApiController::class, 'showHostingerEmail']);
+    Route::get('/emails/inquiries/{id}', [AdminManagementApiController::class, 'showInquiry']);
 });

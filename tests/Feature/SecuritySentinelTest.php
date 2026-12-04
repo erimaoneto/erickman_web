@@ -406,6 +406,42 @@ class SecuritySentinelTest extends TestCase
         // Cleanup test trip
         \App\Models\DriverTrip::where('id', $tripId)->delete();
     }
+
+    public function test_mobile_api_admin_users_and_email_inbox()
+    {
+        $admin = User::where('role', 'superadmin')->first();
+        $token = $admin->createToken('Test Admin APK', ['superadmin'])->plainTextToken;
+
+        // 1. List users
+        $this->withHeader('Authorization', 'Bearer ' . $token)
+            ->getJson('/api/users')
+            ->assertStatus(200)
+            ->assertJsonStructure(['success', 'data', 'counts']);
+
+        // 2. Create supir via API
+        $testEmail = 'supir.api.' . time() . '@erickman.co.id';
+        $createRes = $this->withHeader('Authorization', 'Bearer ' . $token)
+            ->postJson('/api/users', [
+                'name' => 'Supir API Test',
+                'email' => $testEmail,
+                'password' => 'Secret123!',
+                'role' => 'supir',
+                'phone' => '081234567890',
+            ]);
+        $createRes->assertStatus(201);
+        $newUserId = $createRes->json('data.id');
+
+        // 3. Delete created user
+        $this->withHeader('Authorization', 'Bearer ' . $token)
+            ->deleteJson("/api/users/{$newUserId}")
+            ->assertStatus(200);
+
+        // 4. Inbox API
+        $this->withHeader('Authorization', 'Bearer ' . $token)
+            ->getJson('/api/emails/inbox')
+            ->assertStatus(200)
+            ->assertJsonStructure(['success', 'hostinger', 'inquiries']);
+    }
 }
 
 
