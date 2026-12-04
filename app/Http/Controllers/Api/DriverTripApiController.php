@@ -125,8 +125,8 @@ class DriverTripApiController extends Controller
             'started_at' => 'nullable|date',
             'start_latitude' => 'required|numeric|between:-90,90',
             'start_longitude' => 'required|numeric|between:-180,180',
-            'start_location_photo' => 'required|image|mimes:jpg,jpeg,png,webp|max:5120',
-            'start_speedometer_photo' => 'required|image|mimes:jpg,jpeg,png,webp|max:5120',
+            'start_location_photo' => 'required|image|mimes:jpg,jpeg,png,webp|max:10240',
+            'start_speedometer_photo' => 'required|image|mimes:jpg,jpeg,png,webp|max:10240',
         ]);
 
         $plateNumber = $validated['plate_number'] ?? '';
@@ -227,8 +227,8 @@ class DriverTripApiController extends Controller
             'ended_at' => 'nullable|date',
             'end_latitude' => 'required|numeric|between:-90,90',
             'end_longitude' => 'required|numeric|between:-180,180',
-            'end_location_photo' => 'required|image|mimes:jpg,jpeg,png,webp|max:5120',
-            'end_speedometer_photo' => 'required|image|mimes:jpg,jpeg,png,webp|max:5120',
+            'end_location_photo' => 'required|image|mimes:jpg,jpeg,png,webp|max:10240',
+            'end_speedometer_photo' => 'required|image|mimes:jpg,jpeg,png,webp|max:10240',
         ], [
             'km_end.gt' => 'Angka speedometer akhir harus lebih besar dari speedometer awal (' . $trip->km_start . ' km).',
         ]);

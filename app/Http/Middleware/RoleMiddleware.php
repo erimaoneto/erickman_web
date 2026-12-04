@@ -24,6 +24,9 @@ class RoleMiddleware
             if ($request->user()->role === 'keuangan') {
                 return redirect()->route('admin.finance.index')->with('warning', 'Akses terbatas untuk Akun Keuangan.');
             }
+            if ($request->user()->role === 'supir') {
+                return redirect()->route('driver.trips.index')->with('warning', 'Akses diarahkan ke Portal Supir.');
+            }
 
             abort(403, 'Akses tidak diizinkan untuk peran ini.');
         }
