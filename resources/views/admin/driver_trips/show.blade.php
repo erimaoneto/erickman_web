@@ -272,6 +272,7 @@
         if (boundsPoints.length > 1) {
             map.fitBounds(boundsPoints, { padding: [30, 30] });
         }
+        setTimeout(() => map.invalidateSize(), 250);
     });
 
     function copyWaRecap() {
