@@ -30,7 +30,9 @@ Route::middleware(['auth:sanctum', 'throttle:60,1'])->group(function () {
 
     // Driver Trips & Live GPS Route Tracking
     Route::get('/driver-trips', [DriverTripApiController::class, 'index']);
+    Route::post('/driver-trips', [DriverTripApiController::class, 'store']);
     Route::get('/driver-trips/{id}', [DriverTripApiController::class, 'show']);
+    Route::put('/driver-trips/{id}/finance', [DriverTripApiController::class, 'updateFinance']);
     Route::post('/driver-trips/start', [DriverTripApiController::class, 'start']);
     Route::post('/driver-trips/{id}/track', [DriverTripApiController::class, 'track']);
     Route::post('/driver-trips/{id}/complete', [DriverTripApiController::class, 'complete']);

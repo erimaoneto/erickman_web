@@ -442,6 +442,50 @@ class SecuritySentinelTest extends TestCase
             ->assertStatus(200)
             ->assertJsonStructure(['success', 'hostinger', 'inquiries']);
     }
+
+    public function test_keuangan_can_manage_driver_trips_and_saldo_calculation()
+    {
+        \App\Models\SiteSetting::updateOrCreate(['key' => 'driver_rate_per_km'], ['value' => '2500']);
+        $keuangan = User::where('role', 'keuangan')->first();
+        $this->actingAs($keuangan);
+
+        // Keuangan can access trip list & create form
+        $this->get('/admin/driver-trips')->assertStatus(200);
+        $this->get('/admin/driver-trips/create')->assertStatus(200);
+
+        // Keuangan creates a trip matching real WA recap example (386 km * 2500 = 965000 + 522000 + 50000 + 35000 = 1572000; Saldo Awal 1367000 -> -205000)
+        $res = $this->post('/admin/driver-trips', [
+            'driver_name' => 'Ari',
+            'plate_number' => 'B 9102 BEA',
+            'destination' => 'APM 2 - PA',
+            'no_dn' => '126120128 - 126120129',
+            'storage_code' => '113',
+            'tarik_storage' => '201',
+            'pengisian' => 'PSJ',
+            'km_start' => 232040,
+            'km_end' => 232426,
+            'toll_amount' => 522000,
+            'retribusi_amount' => 50000,
+            'cor_amount' => 35000,
+            'initial_balance' => 1367000,
+            'status' => 'selesai',
+        ]);
+        $res->assertRedirect();
+
+        $trip = \App\Models\DriverTrip::where('plate_number', 'B 9102 BEA')->latest()->first();
+        $this->assertNotNull($trip);
+        $this->assertEquals(386, $trip->distance_km);
+        $this->assertEquals(1572000, (float) $trip->grand_total);
+        $this->assertEquals(-205000, (float) $trip->balance_difference);
+
+        // Detail page displays Minus Saldo & Salin Rekap WA
+        $this->get("/admin/driver-trips/{$trip->id}")
+            ->assertStatus(200)
+            ->assertSee('Minus Saldo')
+            ->assertSee('Salin Rekap WA');
+
+        $trip->delete();
+    }
 }
 
 

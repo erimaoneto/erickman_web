@@ -76,6 +76,25 @@
                     <input type="number" name="km_end" required min="{{ $activeTrip->km_start + 1 }}" placeholder="Contoh: {{ $activeTrip->km_start + 120 }}" class="w-full px-4 py-3 rounded-xl bg-slate-50 border border-slate-300 font-mono font-bold text-base">
                 </div>
 
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block font-bold text-slate-700 mb-1">Tarik Storage</label>
+                        <input type="text" name="tarik_storage" value="{{ old('tarik_storage', $activeTrip->tarik_storage) }}" placeholder="Contoh: 201" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-300 font-mono">
+                    </div>
+                    <div>
+                        <label class="block font-bold text-slate-700 mb-1">Biaya Toll (Rp)</label>
+                        <input type="number" name="toll_amount" value="{{ old('toll_amount', 0) }}" min="0" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-300 font-mono font-bold">
+                    </div>
+                    <div>
+                        <label class="block font-bold text-slate-700 mb-1">Retribusi (Rp)</label>
+                        <input type="number" name="retribusi_amount" value="{{ old('retribusi_amount', 0) }}" min="0" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-300 font-mono font-bold">
+                    </div>
+                    <div>
+                        <label class="block font-bold text-slate-700 mb-1">Cor / Lainnya (Rp)</label>
+                        <input type="number" name="cor_amount" value="{{ old('cor_amount', 0) }}" min="0" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-300 font-mono font-bold">
+                    </div>
+                </div>
+
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div>
                         <label class="block font-bold text-slate-700 mb-1">Foto Lokasi (Tiba) *</label>
@@ -130,8 +149,23 @@
                 </div>
 
                 <div>
-                    <label class="block font-bold text-slate-700 mb-1">Tujuan / Nama Project</label>
-                    <input type="text" name="destination" value="{{ old('destination') }}" placeholder="Contoh: Kirim CNG ke PT. ABC / Pulang ke Pool" class="w-full px-4 py-2.5 rounded-xl bg-slate-50 border border-slate-300 font-medium">
+                    <label class="block font-bold text-slate-700 mb-1">Customer / Tujuan Project</label>
+                    <input type="text" name="destination" value="{{ old('destination') }}" placeholder="Contoh: APM 2 - PA / Pulang ke Pool" class="w-full px-4 py-2.5 rounded-xl bg-slate-50 border border-slate-300 font-medium">
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                    <div>
+                        <label class="block font-bold text-slate-700 mb-1">NO DN (Surat Jalan)</label>
+                        <input type="text" name="no_dn" value="{{ old('no_dn') }}" placeholder="126120128 - 126120129" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-300 font-mono">
+                    </div>
+                    <div>
+                        <label class="block font-bold text-slate-700 mb-1">Storage</label>
+                        <input type="text" name="storage_code" value="{{ old('storage_code') }}" placeholder="Contoh: 113" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-300 font-mono">
+                    </div>
+                    <div>
+                        <label class="block font-bold text-slate-700 mb-1">Pengisian</label>
+                        <input type="text" name="pengisian" value="{{ old('pengisian') }}" placeholder="Contoh: PSJ" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-300 font-medium">
+                    </div>
                 </div>
 
                 <div>

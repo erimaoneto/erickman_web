@@ -131,6 +131,21 @@
                         </a>
                     </div>
 
+                    @if(Auth::user()->role === 'keuangan')
+                    <!-- New Menu Group for Keuangan: Operasional & Uang Jalan Supir -->
+                    <div class="space-y-1">
+                        <div class="px-3 text-[11px] font-bold uppercase tracking-wider text-slate-400">Operasional &amp; Uang Jalan</div>
+                        <a href="{{ route('admin.driver_trips.index') }}" class="flex items-center gap-3 px-3.5 py-2 rounded-xl text-sm font-semibold transition {{ request()->routeIs('admin.driver_trips.index', 'admin.driver_trips.show', 'admin.driver_trips.edit') ? 'bg-brand-600 text-white shadow-md shadow-brand-600/20' : 'text-slate-400 hover:text-white hover:bg-slate-900' }}">
+                            <i class="fa-solid fa-route w-5 text-center"></i>
+                            <span>Rekap Jalan &amp; Saldo Supir</span>
+                        </a>
+                        <a href="{{ route('admin.driver_trips.create') }}" class="flex items-center gap-3 px-3.5 py-2 rounded-xl text-sm font-semibold transition {{ request()->routeIs('admin.driver_trips.create') ? 'bg-brand-600 text-white shadow-md shadow-brand-600/20' : 'text-slate-400 hover:text-white hover:bg-slate-900' }}">
+                            <i class="fa-solid fa-plus-circle w-5 text-center text-xs"></i>
+                            <span>Input Jalan / Saldo Supir</span>
+                        </a>
+                    </div>
+                    @endif
+
                     <!-- Email Module (Accessible by superadmin & staf keuangan) -->
                     <div class="space-y-1">
                         <div class="px-3 text-[11px] font-bold uppercase tracking-wider text-slate-400">Modul Email</div>

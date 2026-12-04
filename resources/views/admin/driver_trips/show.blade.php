@@ -25,7 +25,15 @@
             </p>
         </div>
 
-        <div class="flex items-center gap-2">
+        <div class="flex flex-wrap items-center gap-2">
+            <button type="button" onclick="copyWaRecap()" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs shadow-sm inline-flex items-center gap-1.5 transition">
+                <i class="fa-brands fa-whatsapp text-sm"></i>
+                <span id="btn-wa-text">Salin Rekap WA</span>
+            </button>
+            <a href="{{ route('admin.driver_trips.edit', $trip->id) }}" class="px-3.5 py-2 rounded-xl bg-white border border-slate-300 hover:bg-slate-50 text-slate-700 font-bold text-xs shadow-sm inline-flex items-center gap-1.5 transition">
+                <i class="fa-solid fa-pen"></i>
+                <span>Edit / Isi Saldo</span>
+            </a>
             @if($trip->status === 'berjalan')
                 <span class="px-3.5 py-1.5 rounded-full text-xs font-bold bg-amber-100 text-amber-800 border border-amber-200">Sedang Di Jalan (Live)</span>
             @elseif($trip->status === 'selesai')
@@ -65,10 +73,46 @@
             <span class="text-[11px] text-slate-400">Tarif: Rp {{ number_format($trip->rate_per_km, 0, ',', '.') }}/km</span>
         </div>
         <div class="p-4 rounded-2xl bg-emerald-50 border border-emerald-200 shadow-sm">
-            <span class="text-xs text-emerald-700 font-semibold block">Total Klaim (Rupiah)</span>
+            <span class="text-xs text-emerald-700 font-semibold block">Total Biaya (Grand Total)</span>
             <span class="text-xl font-extrabold font-mono text-emerald-800 mt-1 block">
-                Rp {{ number_format($trip->total_amount, 0, ',', '.') }}
+                Rp {{ number_format($trip->grand_total > 0 ? $trip->grand_total : $trip->total_amount, 0, ',', '.') }}
             </span>
+            <span class="text-[11px] text-emerald-700 block mt-0.5">Km: Rp {{ number_format($trip->total_amount, 0, ',', '.') }}</span>
+        </div>
+    </div>
+
+    <!-- Rincian Operasional CNG & Saldo Keuangan -->
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 text-xs">
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 space-y-3">
+            <h3 class="text-sm font-bold text-navy-900 border-b border-slate-100 pb-2">Data Pengiriman CNG</h3>
+            <div class="grid grid-cols-2 gap-3">
+                <div><span class="text-slate-400 block">NO DN</span><span class="font-mono font-bold text-slate-900">{{ $trip->no_dn ?: '-' }}</span></div>
+                <div><span class="text-slate-400 block">Customer / Tujuan</span><span class="font-bold text-slate-900">{{ $trip->destination ?: '-' }}</span></div>
+                <div><span class="text-slate-400 block">Storage</span><span class="font-mono font-bold text-slate-900">{{ $trip->storage_code ?: '-' }}</span></div>
+                <div><span class="text-slate-400 block">Tarik Storage</span><span class="font-mono font-bold text-slate-900">{{ $trip->tarik_storage ?: '-' }}</span></div>
+                <div><span class="text-slate-400 block">Pengisian</span><span class="font-bold text-slate-900">{{ $trip->pengisian ?: '-' }}</span></div>
+                <div><span class="text-slate-400 block">No. HP Supir</span><span class="font-mono font-bold text-slate-900">{{ $trip->driver?->phone ?? '-' }}</span></div>
+            </div>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 space-y-3">
+            <h3 class="text-sm font-bold text-navy-900 border-b border-slate-100 pb-2">Rekap Biaya &amp; Saldo Supir</h3>
+            <div class="grid grid-cols-2 sm:grid-cols-3 gap-3 font-mono">
+                <div><span class="text-slate-400 font-sans block">Biaya Km</span><span class="font-bold text-slate-900">Rp {{ number_format($trip->total_amount, 0, ',', '.') }}</span></div>
+                <div><span class="text-slate-400 font-sans block">Toll</span><span class="font-bold text-slate-900">Rp {{ number_format($trip->toll_amount ?? 0, 0, ',', '.') }}</span></div>
+                <div><span class="text-slate-400 font-sans block">Retribusi</span><span class="font-bold text-slate-900">Rp {{ number_format($trip->retribusi_amount ?? 0, 0, ',', '.') }}</span></div>
+                <div><span class="text-slate-400 font-sans block">Cor</span><span class="font-bold text-slate-900">Rp {{ number_format($trip->cor_amount ?? 0, 0, ',', '.') }}</span></div>
+                <div><span class="text-slate-400 font-sans block">Saldo Awal</span><span class="font-bold text-indigo-700">Rp {{ number_format($trip->initial_balance ?? 0, 0, ',', '.') }}</span></div>
+                <div>
+                    @if(($trip->balance_difference ?? 0) < 0)
+                    <span class="text-rose-600 font-sans font-bold block">Minus Saldo</span>
+                    <span class="font-extrabold text-rose-600">Rp {{ number_format(abs($trip->balance_difference), 0, ',', '.') }}</span>
+                    @else
+                    <span class="text-emerald-700 font-sans font-bold block">Sisa Saldo</span>
+                    <span class="font-extrabold text-emerald-700">Rp {{ number_format($trip->balance_difference ?? 0, 0, ',', '.') }}</span>
+                    @endif
+                </div>
+            </div>
         </div>
     </div>
 
@@ -229,5 +273,37 @@
             map.fitBounds(boundsPoints, { padding: [30, 30] });
         }
     });
+
+    function copyWaRecap() {
+        const text = [
+            @json($trip->plate_number),
+            'Drv : ' + @json($trip->driver_name . ($trip->driver?->phone ? ' ' . $trip->driver->phone : '')),
+            'NO DN : ' + @json($trip->no_dn ?: '-'),
+            'Storage : ' + @json($trip->storage_code ?: '-'),
+            'Customer : ' + @json($trip->destination ?: '-'),
+            '',
+            'Tarik Storage : ' + @json($trip->tarik_storage ?: '-'),
+            'Pengisian : ' + @json($trip->pengisian ?: '-'),
+            '',
+            'Km Awal {{ number_format($trip->km_start, 0, ',', '.') }}',
+            'Km Akhir {{ $trip->km_end ? number_format($trip->km_end, 0, ',', '.') : '-' }}',
+            'Total Km {{ $trip->distance_km ?? 0 }}×{{ (int)$trip->rate_per_km }}= {{ number_format($trip->total_amount, 0, ',', '.') }}',
+            'Toll {{ number_format($trip->toll_amount ?? 0, 0, ',', '.') }}',
+            'Retribusi {{ number_format($trip->retribusi_amount ?? 0, 0, ',', '.') }}',
+            'Cor {{ number_format($trip->cor_amount ?? 0, 0, ',', '.') }}',
+            '',
+            'Total {{ number_format($trip->grand_total > 0 ? $trip->grand_total : $trip->total_amount, 0, ',', '.') }}',
+            '',
+            'Saldo Awal {{ number_format($trip->initial_balance ?? 0, 0, ',', '.') }}',
+            '',
+            '{{ ($trip->balance_difference ?? 0) < 0 ? "Minus Saldo" : "Sisa Saldo" }} {{ number_format(abs($trip->balance_difference ?? 0), 0, ',', '.') }}'
+        ].join('\n');
+
+        navigator.clipboard.writeText(text).then(() => {
+            const btn = document.getElementById('btn-wa-text');
+            btn.textContent = '✓ Tersalin!';
+            setTimeout(() => btn.textContent = 'Salin Rekap WA', 2500);
+        });
+    }
 </script>
 @endsection

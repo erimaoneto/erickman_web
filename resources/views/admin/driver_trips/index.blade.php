@@ -15,9 +15,14 @@
                 </span>
                 <span class="text-xs text-slate-400">Total: {{ $stats['total'] }} Perjalanan</span>
             </div>
-            <h1 class="text-2xl font-bold text-navy-900 mt-1">Data Perjalanan Supir</h1>
-            <p class="text-xs text-slate-500">Pantau data keberangkatan, speedometer, foto bukti, total klaim (Rp), lokasi map &amp; tracking rute jalan supir.</p>
+            <h1 class="text-2xl font-bold text-navy-900 mt-1">Rekap Perjalanan &amp; Uang Jalan Supir</h1>
+            <p class="text-xs text-slate-500">Pantau data keberangkatan, NO DN, Storage, biaya jalan (Toll/Retribusi/Cor), Saldo Awal &amp; tracking rute supir.</p>
         </div>
+
+        <a href="{{ route('admin.driver_trips.create') }}" class="px-4 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white font-bold text-xs shadow-md shadow-brand-600/20 inline-flex items-center gap-2 transition shrink-0">
+            <i class="fa-solid fa-plus"></i>
+            <span>Input Jalan / Saldo Supir</span>
+        </a>
     </div>
 
     @if(session('success'))
@@ -56,9 +61,10 @@
         <!-- Setting Tarif per Km -->
         <div class="lg:col-span-4 p-5 rounded-2xl bg-white border border-indigo-200/80 shadow-sm space-y-3">
             <div class="flex items-center justify-between">
-                <span class="text-xs font-bold uppercase tracking-wider text-indigo-800">Setting Tarif Per Km</span>
+                <span class="text-xs font-bold uppercase tracking-wider text-indigo-800">Tarif Per Km Saat Ini</span>
                 <i class="fa-solid fa-sliders text-indigo-600"></i>
             </div>
+            @if(Auth::user()->role === 'superadmin')
             <form action="{{ route('admin.driver_trips.rate.update') }}" method="POST" class="flex items-center gap-2">
                 @csrf
                 @method('PUT')
@@ -70,6 +76,9 @@
                     Simpan
                 </button>
             </form>
+            @else
+            <div class="text-2xl font-extrabold font-mono text-indigo-900">Rp {{ number_format($ratePerKm, 0, ',', '.') }} / km</div>
+            @endif
             <p class="text-[11px] text-slate-400">Dikalikan otomatis dengan selisih angka speedometer supir.</p>
         </div>
     </div>
@@ -126,8 +135,8 @@
                         <th class="p-3.5">Nama Supir</th>
                         <th class="p-3.5">Plat Nomor &amp; Tujuan</th>
                         <th class="p-3.5">Speedometer (Km)</th>
-                        <th class="p-3.5">Jarak</th>
-                        <th class="p-3.5">Total Klaim (Rp)</th>
+                        <th class="p-3.5">Total Biaya</th>
+                        <th class="p-3.5">Saldo &amp; Selisih</th>
                         <th class="p-3.5 text-center">Status</th>
                         <th class="p-3.5 text-right">Aksi</th>
                     </tr>
@@ -153,15 +162,25 @@
                             @endif
                         </td>
                         <td class="p-3.5 font-mono">
-                            {{ number_format($trip->km_start, 0, ',', '.') }}
-                            <span class="text-slate-400 mx-1">&rarr;</span>
-                            {{ $trip->km_end ? number_format($trip->km_end, 0, ',', '.') : 'Berjalan' }}
+                            <div>{{ number_format($trip->km_start, 0, ',', '.') }} &rarr; {{ $trip->km_end ? number_format($trip->km_end, 0, ',', '.') : 'Berjalan' }}</div>
+                            <div class="text-[11px] text-slate-500">{{ $trip->distance_km !== null ? number_format($trip->distance_km, 0, ',', '.') . ' km' : '-' }}</div>
                         </td>
-                        <td class="p-3.5 font-bold text-navy-900">
-                            {{ $trip->distance_km !== null ? number_format($trip->distance_km, 0, ',', '.') . ' km' : '-' }}
+                        <td class="p-3.5 font-mono">
+                            @php
+                                $displayTotal = $trip->grand_total > 0 ? $trip->grand_total : $trip->total_amount;
+                            @endphp
+                            <div class="font-bold text-navy-900">{{ $displayTotal > 0 ? 'Rp ' . number_format($displayTotal, 0, ',', '.') : '-' }}</div>
+                            @if($trip->no_dn)
+                            <div class="text-[10px] text-slate-400">DN: {{ $trip->no_dn }}</div>
+                            @endif
                         </td>
-                        <td class="p-3.5 font-mono font-bold text-emerald-700">
-                            {{ $trip->total_amount > 0 ? 'Rp ' . number_format($trip->total_amount, 0, ',', '.') : '-' }}
+                        <td class="p-3.5 font-mono text-[11px]">
+                            <div>Awal: Rp {{ number_format($trip->initial_balance ?? 0, 0, ',', '.') }}</div>
+                            @if(($trip->balance_difference ?? 0) < 0)
+                            <div class="font-bold text-rose-600">Minus: Rp {{ number_format(abs($trip->balance_difference), 0, ',', '.') }}</div>
+                            @else
+                            <div class="font-bold text-emerald-700">Sisa: Rp {{ number_format($trip->balance_difference ?? 0, 0, ',', '.') }}</div>
+                            @endif
                         </td>
                         <td class="p-3.5 text-center whitespace-nowrap">
                             @if($trip->status === 'berjalan')
@@ -175,10 +194,15 @@
                             @endif
                         </td>
                         <td class="p-3.5 text-right whitespace-nowrap">
-                            <a href="{{ route('admin.driver_trips.show', $trip->id) }}" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-navy-900 hover:bg-brand-600 text-white font-bold text-xs transition shadow-sm">
-                                <i class="fa-solid fa-map-location-dot text-[11px]"></i>
-                                <span>Detail</span>
-                            </a>
+                            <div class="inline-flex items-center gap-1.5">
+                                <a href="{{ route('admin.driver_trips.edit', $trip->id) }}" class="px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-amber-100 text-slate-700 font-bold text-xs transition" title="Edit / Isi Saldo">
+                                    <i class="fa-solid fa-pen"></i>
+                                </a>
+                                <a href="{{ route('admin.driver_trips.show', $trip->id) }}" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-navy-900 hover:bg-brand-600 text-white font-bold text-xs transition shadow-sm">
+                                    <i class="fa-solid fa-map-location-dot text-[11px]"></i>
+                                    <span>Detail</span>
+                                </a>
+                            </div>
                         </td>
                     </tr>
                     @endforeach

@@ -60,6 +60,17 @@ Route::middleware(['auth'])->prefix('admin')->name('admin.')->group(function () 
         Route::get('/outbox', [EmailController::class, 'outbox'])->name('outbox');
     });
 
+    // Driver Trips & Uang Jalan (Accessible by superadmin & staf keuangan)
+    Route::middleware(['role:superadmin,keuangan'])->prefix('driver-trips')->name('driver_trips.')->group(function () {
+        Route::get('/', [DriverTripController::class, 'index'])->name('index');
+        Route::get('/create', [DriverTripController::class, 'create'])->name('create');
+        Route::post('/', [DriverTripController::class, 'store'])->name('store');
+        Route::get('/{id}/edit', [DriverTripController::class, 'edit'])->whereNumber('id')->name('edit');
+        Route::put('/{id}', [DriverTripController::class, 'update'])->whereNumber('id')->name('update');
+        Route::get('/{id}', [DriverTripController::class, 'show'])->whereNumber('id')->name('show');
+        Route::patch('/{id}/verify', [DriverTripController::class, 'verify'])->whereNumber('id')->name('verify');
+    });
+
     // Modules Restricted Exclusively to Superadmin
     Route::middleware(['role:superadmin'])->group(function () {
         Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
@@ -128,11 +139,8 @@ Route::middleware(['auth'])->prefix('admin')->name('admin.')->group(function () 
         Route::get('/gtm/report', [GtmController::class, 'report'])->name('gtm.report');
         Route::resource('gtm', GtmController::class);
 
-        // Driver Trips & GPS Tracking Monitoring
-        Route::get('/driver-trips', [DriverTripController::class, 'index'])->name('driver_trips.index');
+        // Driver Trips Rate Setting (Superadmin only)
         Route::put('/driver-trips/rate', [DriverTripController::class, 'updateRate'])->name('driver_trips.rate.update');
-        Route::get('/driver-trips/{id}', [DriverTripController::class, 'show'])->name('driver_trips.show');
-        Route::patch('/driver-trips/{id}/verify', [DriverTripController::class, 'verify'])->name('driver_trips.verify');
 
         // User Management (Kelola Pengguna)
         Route::resource('users', UserController::class)->except(['show']);
