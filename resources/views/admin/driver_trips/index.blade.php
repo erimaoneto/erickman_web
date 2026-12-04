@@ -83,6 +83,30 @@
         </div>
     </div>
 
+    <!-- Ringkasan Total Akumulasi Keseluruhan (Sesuai Filter) -->
+    @if(isset($summary))
+    <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+        <div class="p-4 rounded-2xl bg-slate-900 text-white shadow-sm">
+            <span class="text-[11px] text-slate-300 font-semibold uppercase tracking-wider block">Total Jarak Keseluruhan</span>
+            <span class="text-xl font-extrabold font-mono mt-1 block">{{ number_format($summary['total_distance_km'], 0, ',', '.') }} km</span>
+        </div>
+        <div class="p-4 rounded-2xl bg-emerald-600 text-white shadow-sm">
+            <span class="text-[11px] text-emerald-100 font-semibold uppercase tracking-wider block">Total Biaya (Grand Total)</span>
+            <span class="text-xl font-extrabold font-mono mt-1 block">Rp {{ number_format($summary['total_grand_amount'], 0, ',', '.') }}</span>
+        </div>
+        <div class="p-4 rounded-2xl bg-indigo-700 text-white shadow-sm">
+            <span class="text-[11px] text-indigo-100 font-semibold uppercase tracking-wider block">Total Saldo Awal</span>
+            <span class="text-xl font-extrabold font-mono mt-1 block">Rp {{ number_format($summary['total_initial_balance'], 0, ',', '.') }}</span>
+        </div>
+        <div class="p-4 rounded-2xl {{ $summary['total_balance_difference'] < 0 ? 'bg-rose-600 text-white' : 'bg-white border border-slate-200 text-emerald-700' }} shadow-sm">
+            <span class="text-[11px] {{ $summary['total_balance_difference'] < 0 ? 'text-rose-100' : 'text-slate-500' }} font-semibold uppercase tracking-wider block">
+                {{ $summary['total_balance_difference'] < 0 ? 'Total Minus Saldo' : 'Total Sisa Saldo' }}
+            </span>
+            <span class="text-xl font-extrabold font-mono mt-1 block">Rp {{ number_format(abs($summary['total_balance_difference']), 0, ',', '.') }}</span>
+        </div>
+    </div>
+    @endif
+
     <!-- Search & Filter -->
     <div class="p-4 bg-white rounded-2xl border border-slate-200/80 shadow-sm">
         <form action="{{ route('admin.driver_trips.index') }}" method="GET" class="flex flex-col sm:flex-row items-center justify-between gap-3 text-xs">

@@ -89,11 +89,19 @@ class DriverTripApiController extends Controller
             $query->where('status', $request->status);
         }
 
+        $summary = [
+            'total_distance_km' => (int) (clone $query)->sum('distance_km'),
+            'total_grand_amount' => (float) (clone $query)->selectRaw('COALESCE(SUM(CASE WHEN grand_total > 0 THEN grand_total ELSE total_amount END), 0) as agg')->value('agg'),
+            'total_initial_balance' => (float) (clone $query)->sum('initial_balance'),
+            'total_balance_difference' => (float) (clone $query)->sum('balance_difference'),
+        ];
+
         $trips = $query->latest()->paginate(20);
 
         return response()->json([
             'success' => true,
             'data' => $trips,
+            'summary' => $summary,
         ]);
     }
 

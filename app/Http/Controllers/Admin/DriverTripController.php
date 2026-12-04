@@ -42,6 +42,14 @@ class DriverTripController extends Controller
             $query->whereDate('started_at', '<=', $request->date_to);
         }
 
+        $summaryQuery = clone $query;
+        $summary = [
+            'total_distance_km' => (int) $summaryQuery->sum('distance_km'),
+            'total_grand_amount' => (float) $summaryQuery->selectRaw('COALESCE(SUM(CASE WHEN grand_total > 0 THEN grand_total ELSE total_amount END), 0) as agg')->value('agg'),
+            'total_initial_balance' => (float) (clone $query)->sum('initial_balance'),
+            'total_balance_difference' => (float) (clone $query)->sum('balance_difference'),
+        ];
+
         $trips = $query->latest()->paginate(20);
         $ratePerKm = (float) (SiteSetting::where('key', 'driver_rate_per_km')->value('value') ?? 2500);
 
@@ -52,7 +60,7 @@ class DriverTripController extends Controller
             'disetujui' => DriverTrip::where('status', 'disetujui')->count(),
         ];
 
-        return view('admin.driver_trips.index', compact('trips', 'ratePerKm', 'stats'));
+        return view('admin.driver_trips.index', compact('trips', 'ratePerKm', 'stats', 'summary'));
     }
 
     public function create()
